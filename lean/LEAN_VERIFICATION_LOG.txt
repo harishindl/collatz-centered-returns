@@ -1,0 +1,23 @@
+TS40 universal Lean proof: verification log
+Date: 13 December 2026, about 09:15 CET
+Checker: Lean web editor at live.lean-lang.org, setting "Latest Mathlib with Lean v4.37.0-rc2",
+         run in the author's Chrome (macOS).
+File: TS40_universal.lean
+SHA-256: d4d6e383d5099c5c88d8542d042ad5966c4fefa17633eb3ee1a7fbb9aab215d0 (version 2, adds neg_centre)
+         (first version b14c3cb9... checked the same way at about 09:15)
+         (hash of the code loaded in the editor, computed in the browser, matches the archived file)
+Result: no errors, no warnings. The only message is the #print axioms output:
+  'MATEX.TS40.ts40' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'MATEX.TS40.neg_centre' depends on axioms: [propext, Classical.choice, Quot.sound]
+  (version 2 checked at about 10:30 CET, same editor and settings)
+  These are Lean's three standard axioms. There is no sorryAx and no native_decide (Lean.ofReduceBool).
+Screenshot: lean_web_check_2026-12-13.jpg
+What is proved (theorem MATEX.TS40.ts40): for every n >= 1, a, b >= 1 and every sequence x of odd
+naturals with 2^(p i) * x(i+1) = 3 x(i) + 1 (i < n), x 0 = 2^a+1, x n = 2^b+1 and at most one i < n
+with p i != 2, we have (n,a,b) = (1,1,2) or (2,4,2). Oddness of x(i+1) makes p i the exact 2-adic valuation.
+Supporting lemmas: gersonides_plus (3^h+1 = 2^b), gersonides_minus (3^h = 2^c+1), key_equation.
+To reproduce: paste the file into live.lean-lang.org, or run lake env lean TS40_universal.lean in a Mathlib project.
+Mathlib commit: the web editor does not show it; recompile locally to pin one.
+
+Second theorem (MATEX.TS40.neg_centre): for y = -x > 0 with 2^(p i) * y(i+1) + 1 = 3 y(i), y 0 = 2^a+1, y n = 2^b+1,
+all y odd and at most one i with p i != 1, we have (n,a,b) = (2,2,2): the cycle -5 -> -7 -> -5.
