@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the Zenodo record."
+title: "Exact rigidity of centered power-of-two returns in accelerated Collatz dynamics"
+authors:
+  - family-names: Thotli
+    given-names: Harish
+    orcid: "https://orcid.org/0009-0005-7564-7057"
+version: v1
+date-released: 2026-12-13
+doi: 10.5281/zenodo.25150153
+url: "https://doi.org/10.5281/zenodo.25150153"
+license: [CC-BY-4.0, MIT]
+type: article
