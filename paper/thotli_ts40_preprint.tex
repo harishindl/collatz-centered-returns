@@ -1,0 +1,320 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{question}{Question}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\vv}{v_2}
+
+\title[Centered power-of-two returns in accelerated Collatz dynamics]{Exact rigidity of centered power-of-two returns\\ in accelerated Collatz dynamics}
+\author{Harish Thotli}
+\address{Independent researcher, Germany}
+\email{harishindl@gmail.com}
+\urladdr{https://orcid.org/0009-0005-7564-7057}
+\date{13 December 2026. Preprint, version 1.}
+\subjclass[2020]{Primary 11B83; Secondary 11D61, 37P99}
+\keywords{Collatz map, Syracuse map, $2$-adic valuation, $S$-unit equations, exponential Diophantine equations}
+
+
+
+\begin{document}
+\begin{abstract}
+Let $T(x)=(3x+1)/2^{\vv(3x+1)}$ be the accelerated (Syracuse) Collatz map on odd positive integers. We study finite segments of $T$-orbits whose endpoints differ from the fixed point $1$ by integers of small signed binary weight, and count the steps whose valuation $\vv(3x+1)$ differs from $2$. We prove that the only nonempty segments from $1+2^a$ to $1+2^b$ ($a,b\ge 1$) with at most one such step are $3\to 5$ and $17\to 13\to 5$. Hence the corresponding maximal length is $F(1,1)=2$, and $F(1,0)=0$. The proof is elementary, ends in Gersonides' classical equation $3^h\pm1=2^b$, and has been checked in Lean~4 with Mathlib. The same method shows that around the fixed point $-1$ the only such segment is the cycle $-5\to-7\to-5$. For general endpoint weight $k$ and $m$ exceptional steps we show, using the finiteness theorem of Evertse, Schlickewei and Schmidt for unit equations, that every such segment has length at most $(m+1)D(2k+2m)$, where $D(K)$ is an ineffective constant depending only on $K$. With two exceptional steps separated by at most seven valuation-two steps, a computer-assisted congruence argument shows that the only segment is $9\to7\to11\to17$. So every segment with at most two exceptional steps and initial exponent $a<131072$ has length at most $3$. Exact-integer computations over all initial values $1+2^a$ with $a\le 8192$ give $F(1,3)\ge 12$. We separate proved statements from computations and open questions throughout.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+For an odd positive integer $x$ the accelerated Collatz map, also called the Syracuse map, is
+\[
+T(x)=\frac{3x+1}{2^{\vv(3x+1)}},
+\]
+where $\vv$ is the $2$-adic valuation. The Collatz conjecture asserts that every $T$-orbit reaches the fixed point $1$; see Lagarias~\cite{Lagarias1985} for a survey and Tao~\cite{Tao2022} for a major statistical result.
+
+The valuation $p=\vv(3x+1)$ equals $2$ exactly on a quarter of the odd residues, and a step with $p=2$ multiplies the distance to the fixed point by exactly $3/4$: if $x'=T(x)$ and $p=2$, then $x'-1=\tfrac34(x-1)$. This identity is elementary and is not claimed as new. It suggests measuring a segment by two quantities: how far its endpoints are from $1$ in the sense of signed binary weight, and how many of its steps have a valuation other than $2$. We call the latter steps \emph{exceptional}. Valuation-two steps contract the distance to $1$ by a factor of exactly $3/4$ and introduce a factor $3$, so a segment between two points of the form $1+2^a$ cannot consist of such steps alone. The question is how few exceptional steps such a segment needs, and how long it can then be.
+
+\begin{definition}\label{def:F}
+For an integer $z$ let $\sigma(z)$ be the least number of terms $\pm 2^c$ ($c\ge0$) with sum $z$, and $\sigma(0)=0$. A \emph{segment} of length $n\ge1$ is a sequence $x_0,\dots,x_n$ of odd positive integers with $x_{i+1}=T(x_i)$. Write $p_i=\vv(3x_i+1)$ and let $e=\#\{0\le i<n: p_i\neq2\}$ be its number of exceptional steps. For $k\ge1$, $m\ge0$ set
+\[
+F(k,m)=\sup\bigl(\{0\}\cup\mathcal N(k,m)\bigr),
+\]
+where $\mathcal N(k,m)$ is the set of lengths $n\ge1$ of segments with $x_0,x_n>1$, $\sigma(x_0-1)\le k$, $\sigma(x_n-1)\le k$ and $e\le m$. The value $+\infty$ is allowed a priori.
+\end{definition}
+
+Since $T(1)=1$, a segment with $x_n>1$ has $x_i>1$ for all $i$. For $k=1$ the condition $\sigma(x-1)\le1$ with $x>1$ odd means exactly $x=1+2^a$ with $a\ge1$.
+
+\subsection*{Results}
+Our main result is an exact classification.
+
+\begin{theorem}\label{thm:main}
+Let $x_0,\dots,x_n$ ($n\ge1$) be a segment with $x_0=1+2^a$ and $x_n=1+2^b$, $a,b\ge1$, and with at most one exceptional step. Then the segment is either
+\begin{align*}
+&3\to5 && (a=1,\ b=2,\ \text{valuations }(1)), \text{ or}\\
+&17\to13\to5 && (a=4,\ b=2,\ \text{valuations }(2,3)).
+\end{align*}
+In particular $F(1,0)=0$ and $F(1,1)=2$.
+\end{theorem}
+
+For general parameters we prove finiteness with an ineffective bound.
+
+\begin{theorem}\label{thm:finite}
+Let $D(K)$ be the finite constant defined in Section~\ref{sec:finite}. Every segment counted in Definition~\ref{def:F} has length $n\le(m+1)\,D(2k+2m)$. In particular $F(k,m)<\infty$ for all $k\ge1$, $m\ge0$.
+\end{theorem}
+
+Theorem~\ref{thm:finite} rests on the theorem of Evertse, Schlickewei and Schmidt~\cite{ESS2002}, which gives no bound on $D(K)$. Theorem~\ref{thm:main} uses no deep input. Table~\ref{tab:status} lists the status of every claim in this note.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Statement & Status & Where \\
+\midrule
+Centered recurrence (Lemma~\ref{lem:centered}) & classical identity & \S\ref{sec:centered}\\
+$F(1,0)=0$, $F(1,1)=2$ and the two segments & proved & Theorem~\ref{thm:main}\\
+$F(k,m)\le (m+1)D(2k+2m)<\infty$ & proved; constant ineffective & Theorem~\ref{thm:finite}\\
+Analogue at the fixed point $-1$ & proved & Theorem~\ref{thm:neg}\\
+Two exceptional steps, gap $\le7$: only $9\to7\to11\to17$ & proved, computer-assisted & Theorem~\ref{thm:two}\\
+$F(1,2)$ restricted to $a<131072$ equals $3$ & proved, computer-assisted & Corollary~\ref{cor:two}\\
+$F(1,2)\ge 3$, $F(1,3)\ge 12$ & computed witnesses & \S\ref{sec:comp}\\
+No other returns from $1+2^a$, $a\le 8192$, with $e\le3$ & finite computation & \S\ref{sec:comp}\\
+$F(1,2)=3$, $F(1,3)=12$ & open & Question~\ref{q:exact}\\
+Effective bound for $D(K)$ or $F(k,m)$ & open & Question~\ref{q:effective}\\
+Lean~4 proofs of Theorems~\ref{thm:main} and~\ref{thm:neg} & formally verified & \S\ref{sec:formal}\\
+\bottomrule
+\end{tabular}
+\caption{Status of the results.}\label{tab:status}
+\end{table}
+
+\section{The centered recurrence}\label{sec:centered}
+
+\begin{lemma}\label{lem:centered}
+Let $x'=T(x)$ with valuation $p$, and put $z=x-1$, $z'=x'-1$. Then
+\begin{equation}\label{eq:centered}
+2^{p}z'=3z+4-2^{p}.
+\end{equation}
+If $p_i=2$ for $i_0\le i<i_0+r$ along a segment, then $4^r z_{i_0+r}=3^r z_{i_0}$.
+\end{lemma}
+
+\begin{proof}
+Subtract $2^p$ from both sides of $2^p x'=3x+1$. If $p=2$ the constant term vanishes, and iterating $4z'=3z$ gives the second claim.
+\end{proof}
+
+Iterating \eqref{eq:centered} along a segment with partial sums $P_t=p_0+\dots+p_{t-1}$ gives, for $0\le t\le n$,
+\begin{equation}\label{eq:telescope}
+2^{P_t}z_t=3^{t}z_0+\sum_{i<t}3^{t-1-i}\,2^{P_i}\,(4-2^{p_i}).
+\end{equation}
+Only exceptional steps contribute to the sum. Since $\gcd(3,2)=1$, a run of $r$ valuation-two steps forces $4^r\mid z_{i_0}$ and $3^r\mid z_{i_0+r}$.
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+Write $z_i=x_i-1$, so $z_0=2^a$ and $z_n=2^b$.
+
+\emph{No exception.} If every valuation equals $2$, Lemma~\ref{lem:centered} gives $3^n\mid z_n=2^b$, impossible for $n\ge1$. This proves $F(1,0)=0$.
+
+\emph{The exception comes last.} Suppose exactly one step is exceptional, preceded by $r$ and followed by $s$ valuation-two steps, so $n=r+1+s$. If $s\ge1$, Lemma~\ref{lem:centered} gives $3^s\mid z_n=2^b$, a contradiction. Hence $s=0$ and $n=r+1$.
+
+\emph{Reduction to one equation.} Lemma~\ref{lem:centered} gives $4^r\mid 2^a$ and $z_r=3^r2^{A}$ with $A=a-2r$. The integer $z_r=x_r-1$ is positive and even, so $A\ge1$. Let $p\neq2$ be the last valuation and $h=r+1\ge1$. The step $2^p x_n=3x_r+1$ reads
+\begin{equation}\label{eq:key}
+3^h2^A+4=2^p\,(1+2^b),\qquad h,A,b\ge1,\ p\neq2.
+\end{equation}
+Because $1+2^b$ is odd, $p=\vv(3^h2^A+4)$. Recall that $3^h\equiv3\pmod 8$ for odd $h$ and $3^h\equiv1\pmod8$ for even $h$.
+
+\emph{Case $A=1$.} The left side is $2(3^h+2)$ with $3^h+2$ odd, so $p=1$ and $3^h+1=2^b$. As $3^h+1\equiv 2$ or $4\pmod 8$, we get $2^b\in\{2,4\}$; $2^b=2$ is impossible since $h\ge1$, so $b=2$ and $h=1$. Then $r=0$, $a=1$, and the segment is $3\to5$.
+
+\emph{Case $A=2$.} Equation~\eqref{eq:key} becomes $3^h+1=2^{p-2}(1+2^b)$. If $h$ is odd, $3^h+1\equiv4\pmod8$, so $p=4$ and $3^h=3+2^{b+2}$, which is impossible modulo $3$. If $h$ is even, $3^h+1\equiv2\pmod 8$, so $p=3$ and $3^h-1=2^{b+1}$. Then $(3^{h/2}-1)(3^{h/2}+1)=2^{b+1}$, so both factors are powers of two that differ by $2$; hence they are $2$ and $4$. Thus $h=2$, $b=2$, $r=1$, $a=A+2r=4$, and the segment is $17\to13\to5$.
+
+\emph{Case $A\ge3$.} Then $3^h2^A+4=4(3^h2^{A-2}+1)$ with the bracket odd, so $p=2$, contrary to assumption.
+
+\emph{Converse.} $3\cdot3+1=2\cdot5$, $3\cdot17+1=4\cdot13$ and $3\cdot13+1=8\cdot5$ with odd cofactors, so both segments have the stated valuations, one exceptional step each, and endpoints $1+2^a$, $1+2^b$. Since $\sigma(x-1)\le 1$ for odd $x>1$ means $x=1+2^a$ with $a\ge 1$, we get $F(1,1)=2$. \qed
+
+\begin{remark}
+The two equations reached in the proof, $3^h+1=2^b$ and $3^h-1=2^{b+1}$, are the cases of the classical problem of consecutive $\{2,3\}$-smooth numbers solved by Levi ben Gerson (Gersonides) in 1342; see Herschfeld~\cite{Herschfeld1936} for the history, and Mih\u{a}ilescu~\cite{Mihailescu2004} for Catalan's conjecture in general. We include the short argument to keep the note self-contained. What is specific to the present setting is the reduction, by Lemma~\ref{lem:centered}, of an arbitrary segment with one exceptional step to the single equation~\eqref{eq:key}, independently of the exponents $a$ and $b$.
+\end{remark}
+
+\begin{corollary}
+Every segment of length at least $3$ between numbers of the form $1+2^a$ and $1+2^b$ ($a,b\ge1$) has at least two exceptional steps.
+\end{corollary}
+
+This is a statement about segments between such endpoints only; it says nothing about arbitrary orbits.
+
+\section{A general finiteness bound}\label{sec:finite}
+
+Let $\Gamma=\{\pm2^\alpha3^\beta:\alpha,\beta\in\mathbb Z\}$. For a term $u=\pm2^\alpha3^\beta\in\Gamma$ call $\beta$ its \emph{level}. A finite family $u_1,\dots,u_L\in\Gamma$ with $u_1+\dots+u_L=0$ is a \emph{minimal vanishing sum} if no nonempty proper subfamily sums to zero. For $K\ge2$ let
+\[
+D(K)=\max\Bigl\{\max_j\beta_j-\min_j\beta_j\ :\ u_1,\dots,u_L \text{ minimal vanishing},\ 2\le L\le K\Bigr\}.
+\]
+
+\begin{lemma}\label{lem:D}
+$D(K)$ is finite.
+\end{lemma}
+
+\begin{proof}
+Dividing a minimal vanishing sum by $-u_L$ gives a solution of $y_1+\dots+y_{L-1}=1$ in $\Gamma$ with no vanishing subsum. By the theorem of Evertse, Schlickewei and Schmidt~\cite{ESS2002}, applied to the finitely generated group $\Gamma\subset\mathbb C^\times$, there are finitely many such solutions; their result even bounds the number of solutions in terms of $L$ and the rank of $\Gamma$. The span of levels is invariant under this scaling, so it takes finitely many values for each $L\le K$.
+\end{proof}
+
+The finiteness theorem used here gives no effective bound for $D(K)$. Effective results are available under additional restrictions, for example for the five-term equations studied by Bajpai and Bennett~\cite{BajpaiBennett2024}. The relation $3^2=2^3+1$ shows $D(3)\ge 2$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+Fix a segment as in Definition~\ref{def:F}. Write $z_0=\sum_{j\le k_0}\epsilon_j2^{c_j}$ and $z_n=\sum_{j\le k_1}\delta_j2^{d_j}$ with $k_0,k_1\le k$, and write each nonzero correction as $4-2^{p_i}=2^2-2^{p_i}$. Taking $t=n$ in \eqref{eq:telescope} gives a vanishing sum
+\begin{equation}\label{eq:vanish}
+\sum_{j}\epsilon_j2^{c_j}3^{n}\;+\;\sum_{i\ \text{exc.}}3^{n-1-i}2^{P_i}\bigl(2^2-2^{p_i}\bigr)\;-\;\sum_j\delta_j2^{P_n+d_j}=0
+\end{equation}
+of at most $K=2k+2m$ terms of $\Gamma$. The terms from $z_0$ have level $n$, the terms from the exceptional step $i$ have level $n-1-i$, and the terms from $z_n$ have level $0$. So the set $\Lambda$ of occupied levels satisfies $|\Lambda\setminus\{0\}|\le m+1$.
+
+\emph{Prefix sums do not vanish.} For $0\le c\le n-1$ put $t=n-1-c$. Multiplying \eqref{eq:telescope} by $3^{n-t}$ shows that the terms of \eqref{eq:vanish} of level at least $c+1$ sum to $3^{n-t}2^{P_t}z_t$, which is nonzero because $x_t>1$.
+
+\emph{Chain of minimal subsums.} Split the terms of \eqref{eq:vanish} into minimal vanishing subsums $S_1,\dots,S_q$ (possible because the whole sum vanishes), and let $I_j=[\lambda_j^-,\lambda_j^+]$ be the range of levels of $S_j$. If for some $c\in\{0,\dots,n-1\}$ no $I_j$ satisfied $\lambda_j^-\le c<\lambda_j^+$, the terms of level at least $c+1$ would be a union of some $S_j$, and their sum would vanish, contradicting the previous paragraph. So every cut $c+\tfrac12$ with $0\le c<n$ is crossed by some $I_j$.
+
+Now choose levels $0=r_0<r_1<\dots<r_s=n$ greedily: given $r_{l-1}<n$, the cut $r_{l-1}+\tfrac12$ is crossed by some $I_j$, and we let $r_l$ be the largest right end $\lambda_j^+$ among those. Each $r_l$ is an occupied nonzero level, so $s\le m+1$, and $r_l-r_{l-1}\le\lambda_j^+-\lambda_j^-\le D(K)$. Summing, $n\le(m+1)D(2k+2m)$.
+\end{proof}
+
+\begin{remark}
+For $k=m=1$ Theorem~\ref{thm:finite} gives $n\le 2D(4)$, consistent with Theorem~\ref{thm:main}. The segment $17\to13\to5$ corresponds to the four-term minimal vanishing sum $3^2\cdot2^2+2^2-2^3-2^5=0$.
+\end{remark}
+
+\section{The fixed point $-1$}\label{sec:neg}
+
+The map $T$ is defined by the same formula on negative odd integers, where it has the fixed point $-1$, with $3\cdot(-1)+1=-2$ and valuation $1$, and the cycle $-5\to-7\to-5$; these and the cycle through $-17$ are the classical negative cycles, see Lagarias~\cite{Lagarias1985}. Around $-1$ the role of valuation $2$ is taken by valuation $1$: if $x'=T(x)$ has valuation $1$, then $x'+1=\tfrac32(x+1)$. The method of Section~\ref{sec:proof} carries over.
+
+\begin{theorem}\label{thm:neg}
+Let $x_0,\dots,x_n$ ($n\ge1$) be a segment of negative odd integers with $x_{i+1}=T(x_i)$, $x_0=-1-2^a$ and $x_n=-1-2^b$, $a,b\ge1$, in which at most one step has valuation different from $1$. Then the segment is $-5\to-7\to-5$, with $a=b=2$ and valuations $(1,2)$.
+\end{theorem}
+
+\begin{proof}
+Put $y_i=-x_i>0$ and $z_i=y_i-1$, so $z_0=2^a$ and $z_n=2^b$. The step reads $2^{p}y'=3y-1$, hence $2^{p}z'=3z+2-2^{p}$, and a run of $r$ steps with valuation $1$ gives $2^r z_{i+r}=3^r z_i$. As in Section~\ref{sec:proof}, since $3\nmid 2^b$, it follows that there is exactly one step with valuation $p\neq1$ and that it is the last one. With $r=n-1$ we get $2^r\mid 2^a$ and $z_r=3^r2^A$, where $A=a-r\ge1$ because $z_r$ is even. Put $h=r+1$. The last step becomes
+\begin{equation}\label{eq:negkey}
+3^h2^A+2=2^p\,(1+2^b),\qquad p\neq1.
+\end{equation}
+If $p=0$, the left side is even and the right side is odd. If $p\ge2$ and $A\ge2$, the left side is $2\pmod 4$ and the right side is $0\pmod4$. So $A=1$ and $3^h+1=2^{p-1}(1+2^b)$. Since $3^h+1\equiv2$ or $4\pmod8$, we have $p\in\{2,3\}$. For $p=3$ we get $3^h=3+2^{b+2}$, which is impossible modulo $3$. For $p=2$ we get $3^h-1=2^{b+1}$, so $h=2$ and $b=2$ by the argument of Section~\ref{sec:proof}. Thus $r=1$ and $a=A+r=2$. Conversely, $3\cdot(-5)+1=2\cdot(-7)$ and $3\cdot(-7)+1=4\cdot(-5)$.
+\end{proof}
+
+So the only segment of this kind around $-1$ is the known cycle through $-5$. A scan of the orbits of $-1-2^a$ for $a\le 3000$ agrees with Theorem~\ref{thm:neg}. With exactly two such steps it finds the segments $(a,b,n)=(2,2,4)$, $(3,2,4)$, $(4,4,7)$ and $(5,4,7)$.
+
+\section{Two exceptional steps}\label{sec:two}
+
+We now allow two exceptional steps. As in Section~\ref{sec:proof}, the last step of such a segment is exceptional, since a final run of valuation-two steps would make $z_n=2^b$ divisible by $3$. So the segment consists of $h-1\ge0$ valuation-two steps, an exceptional step with valuation $q_1$, then $r\ge0$ valuation-two steps, and a last step with valuation $q_2\neq2$. We call $r$ the \emph{gap}.
+
+\begin{theorem}\label{thm:two}
+Let $x_0,\dots,x_n$ be a segment with $x_0=1+2^a$, $x_n=1+2^b$, $a,b\ge1$, exactly two exceptional steps and gap $r\le7$. Then the segment is $9\to7\to11\to17$, with $a=3$, $b=4$ and valuations $(2,1,1)$.
+\end{theorem}
+
+\begin{corollary}\label{cor:two}
+Every segment from $1+2^a$ to $1+2^b$ with at most two exceptional steps is one of $3\to5$, $17\to13\to5$, $9\to7\to11\to17$, or has two exceptional steps, gap $r\ge8$ and $a\ge2\cdot4^{8}=131072$. In particular, all such segments with $a<131072$ have length at most $3$.
+\end{corollary}
+
+\emph{Reduction.} Up to the first exceptional step the proof of Theorem~\ref{thm:main} applies with $h=r_1+1$ in place of $r+1$. So $3^h2^A+4=2^{q_1}x'$, where $x'$ is the odd state after the first exceptional step and $A=a-2(h-1)\ge1$, and $q_1\neq2$ leaves three families:
+\begin{itemize}
+\item[(F1)] $A=1$, $q_1=1$, $x'=3^h+2$, $a=2h-1$;
+\item[(F2)] $A=2$, $h$ even, $q_1=3$, $x'=(3^h+1)/2$, $a=2h$;
+\item[(F3)] $A=2$, $h\ge3$ odd, $q_1=4$, $x'=(3^h+1)/4$, $a=2h$ (for $h=1$ the orbit reaches $1$).
+\end{itemize}
+Put $w=x'-1$. By Lemma~\ref{lem:centered}, $4^r\mid w$, and the state before the last step is $1+3^r u$ with $u=w/4^r$ even. The last step reads $3^{r+1}u+4=2^{q_2}(1+2^b)$. As in Section~\ref{sec:proof}, $q_2\neq2$ forces $\vv(u)=B\in\{1,2\}$, so $\vv(w)=2r+B$. If $B=1$, then $q_2=1$ and $3^{r+1}u/2+1=2^b$; if $B=2$, then $q_2\ge3$ and $3^{r+1}u/4+1=2^{q_2-2}(1+2^b)$. Since $\vv(3^h-1)=2+\vv(h)$ for even $h$, we have $\vv(w)=\vv(3^h+1)\le2$ in (F1), $\vv(w)=1+\vv(h)$ in (F2) and $\vv(w)=\vv(h-1)$ in (F3). In particular (F1) forces $r=0$. Clearing denominators, every segment in the theorem gives a solution of one of the following equations with $X=h+r+1$:
+\begin{align*}
+&\text{(F1)}\quad 3^{h+1}+5=2^{b+1}\ (h\text{ even}), \qquad 3^{h+1}+7=2^{q}(1+2^b),\ q\ge3\ (h\text{ odd});\\
+&\text{(F2)}\quad 3^{X}+\bigl(2^{2r+2}-3^{r+1}\bigr)=2^{N}\ (B=1),\qquad 3^{X}+\bigl(2^{2r+3}-3^{r+1}\bigr)=2^{q}(1+2^b)\ (B=2);\\
+&\text{(F3)}\quad 3^{X}+\bigl(2^{2r+3}-3^{r+2}\bigr)=2^{N}\ (B=1),\qquad 3^{X}+\bigl(2^{2r+4}-3^{r+2}\bigr)=2^{q}(1+2^b)\ (B=2).
+\end{align*}
+These are $\{2,3\}$-unit equations with four or five terms, one pair for each gap $r$.
+
+\emph{Solving the equations (computer-assisted).} An equation $3^X+D=2^N$ with $3\nmid D$ is solved completely as follows. Solutions with $X\le M$ or $N\le N_0$ are found by direct search. If $X>M$ and $N>N_0$, then $3^X\equiv-D\pmod{2^{N_0}}$ fixes $X$ modulo $2^{N_0-2}$, and $2^N\equiv D\pmod{3^{M}}$ fixes $N$ modulo $2\cdot3^{M-1}$, because $3$ and $2$ generate the relevant unit groups. A prime $p$ for which these residues are incompatible modulo $p$ then rules out this case. An equation $3^X+C=2^q(1+2^b)$ is reduced to the first kind for each $q<Q$; for $q\ge Q$ and $X\ge M$ the same congruences fix $X$ modulo $2^{Q-2}$ and the pair $(q,b)$ modulo $2\cdot3^{M-1}$, and every resulting class is ruled out by a prime. For $r\le7$ all cases close, with $N_0=2r+24$, $Q=2r+24$, $M\in\{12,\dots,r+14\}$ and primes below $1.5\cdot10^6$. The script \texttt{ts42\_two\_exceptions.py} prints, for each case, the solutions found and the primes used. The only solution that gives an actual segment is $3^3+5=2^5$ in (F1), with $h=2$, $a=3$, $b=4$, which is $9\to7\to11\to17$. All other solutions have $h\le1$, which is outside the families, or violate the parity of $h$ or the bound on $q$. This proves Theorem~\ref{thm:two}.
+
+\emph{Proof of Corollary~\ref{cor:two}.} Segments with at most one exceptional step are covered by Theorem~\ref{thm:main}. With two exceptional steps and $r\ge8$, (F1) is impossible. In (F2), $\vv(h)=2r+B-1\ge16$, so $h\ge2^{16}$ and $a=2h\ge131072$. In (F3), $\vv(h-1)\ge17$, so $a>2^{18}$. \qed
+
+The reduction was checked against direct computation of the first exceptional step and of $\vv(w)$ for all $h\le1500$. Pushing the gap beyond $7$ needs deeper congruences for each $r$; a bound uniform in $r$ would need a different idea.
+
+\section{Computations}\label{sec:comp}
+
+We enumerated, in exact integer arithmetic, the orbits of $x_0=1+2^a$ for $1\le a\le 8192$, stopping each orbit when it reached $1$ or met its fourth exceptional step, and recorded every later state of the form $1+2^b$. Because every state $x>1$ with $\sigma(x-1)\le 1$ is of the form $1+2^a$, this lists all segments counted by $F(1,m)$, $m\le3$, whose initial exponent is at most $8192$. The results, as triples $(a,b,n)$ grouped by the exact number $e$ of exceptional steps, are:
+
+\begin{center}
+\small
+\begin{tabular}{@{}cl@{}}
+\toprule
+$e$ & segments $(a,b,n)$ \\
+\midrule
+0 & none \\
+1 & $(1,2,1)$, $(4,2,2)$ \\
+2 & $(3,4,3)$: $9\to7\to11\to17$, valuations $(2,1,1)$\\
+3 & $(3,2,5)$, $(5,4,5)$, $(6,4,5)$, $(20,6,12)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The longest example, $(20,6,12)$, runs from $2^{20}+1=1048577$ through nine valuation-two steps to $78733$ and then, with valuations $3,9,3$, to $65=1+2^6$. Hence $F(1,2)\ge3$ and $F(1,3)\ge12$. Two independent programs gave identical lists: the script supplied with this note (initial exponents up to $2048$) and a separately written scan (up to $8192$). A direct search of \eqref{eq:key} over $1\le h,A\le 400$ found only the solutions $(h,A,p,b)=(1,1,1,2)$ and $(2,2,3,2)$, as Theorem~\ref{thm:main} predicts. These computations are finite checks and prove nothing beyond the stated range.
+
+\begin{question}\label{q:exact}
+Is $F(1,2)=3$? Is $F(1,3)=12$? By Corollary~\ref{cor:two}, a counterexample to $F(1,2)=3$ would have two exceptional steps separated by at least eight valuation-two steps and initial exponent $a\ge 131072$.
+\end{question}
+
+\begin{question}\label{q:effective}
+Can $D(K)$, or $F(k,m)$ directly, be bounded effectively, for example for $K\le5$ using~\cite{BajpaiBennett2024}?
+\end{question}
+
+\section{Formal verification}\label{sec:formal}
+
+Theorem~\ref{thm:main} has been formalized in Lean~4 with Mathlib. The theorem \texttt{MATEX.TS40.ts40} in the accompanying file \texttt{TS40\_universal.lean} assumes a sequence $x_0,\dots,x_n$ of odd natural numbers and exponents $p_i$ with $2^{p_i}x_{i+1}=3x_i+1$ for $i<n$, endpoints $x_0=2^a+1$ and $x_n=2^b+1$ with $n,a,b\ge1$, and at most one index with $p_i\neq2$. It concludes that $(n,a,b)=(1,1,2)$ or $(2,4,2)$. Because every $x_{i+1}$ is odd, $p_i$ is the exact valuation $\vv(3x_i+1)$, so the statement is Theorem~\ref{thm:main} for unbounded $a$ and $b$. The file follows Section~\ref{sec:proof}. It contains separate lemmas for $3^h+1=2^b$, for $3^h=2^c+1$, and for equation~\eqref{eq:key}. The same file proves Theorem~\ref{thm:neg} as \texttt{MATEX.TS40.neg\_centre}, written for $y=-x>0$ with the step $2^{p_i}y_{i+1}+1=3y_i$ and at most one index with $p_i\neq1$; its conclusion is $(n,a,b)=(2,2,2)$.
+
+The file was checked on 13 December 2026 in the Lean web editor (Lean v4.37.0-rc2 with the current Mathlib). It produced no errors or warnings. For both theorems \texttt{\#print axioms} reports only Lean's standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. No \texttt{sorry} and no \texttt{native\_decide} is used. Theorems~\ref{thm:finite} and~\ref{thm:two} are not formalized; the computer-assisted part of Theorem~\ref{thm:two} is a Python script whose output lists every excluding prime, so it can be checked independently.
+
+\section{Related work}\label{sec:related}
+
+The relation \eqref{eq:telescope} is the standard affine expansion of a Syracuse orbit; compare Terras~\cite{Terras1976} and Lagarias~\cite{Lagarias1985}. Moon~\cite{Moon2026} studies a centered residue of Collatz valuation sequences and its recurrence (not read in full: only the record and abstract were available to us); from the abstract, its centering is of the affine correction term and not of $x-1$, and it does not state the classification of Theorem~\ref{thm:main}. Verger-Gaugry~\cite{VergerGaugry2026} applies an $S$-unit finiteness theorem of Bennett and Billerey to divergent trajectories (not read in full). Preprints on the rStation platform~\cite{rstation22,rstation272} treat sparse mixed-base sums and signed digit weights along Syracuse trajectories with different hypotheses and statistics. We did not find Theorem~\ref{thm:main} or Theorem~\ref{thm:finite} in the sources we examined. This was a targeted search of the web, arXiv, Zenodo and the OEIS, not a complete search of MathSciNet or zbMATH, so it does not establish priority.
+
+\section*{Data and code availability}
+The verification scripts, their output logs, the Lean proof and its check log are archived with this preprint. Every number in Sections~\ref{sec:two} and~\ref{sec:comp} is regenerated by those scripts.
+
+\section*{Use of generative AI}
+The research questions of the MATEX project, including the one answered here, were posed and directed by the author. OpenAI's ChatGPT and Anthropic's Claude were used to formulate precise statements, develop and review proofs, run the computations, produce the Lean~4 formalization, search the literature and draft the text. The author has reviewed the results and takes full responsibility for the content. No AI system is listed as an author.
+
+\begin{thebibliography}{99}
+
+\bibitem{BajpaiBennett2024}
+P.~Bajpai and M.~A. Bennett, \emph{Effective $S$-unit equations beyond three terms: Newman's conjecture}, Acta Arith. \textbf{214} (2024), 421--458. \href{https://doi.org/10.4064/aa230725-14-9}{doi:10.4064/aa230725-14-9}.
+
+\bibitem{ESS2002}
+J.-H. Evertse, H.~P. Schlickewei and W.~M. Schmidt, \emph{Linear equations in variables which lie in a multiplicative group}, Ann. of Math. (2) \textbf{155} (2002), 807--836. \href{https://doi.org/10.2307/3062133}{doi:10.2307/3062133}.
+
+\bibitem{Herschfeld1936}
+A.~Herschfeld, \emph{The equation $2^x-3^y=d$}, Bull. Amer. Math. Soc. \textbf{42} (1936), 231--234. \href{https://doi.org/10.1090/S0002-9904-1936-06275-0}{doi:10.1090/S0002-9904-1936-06275-0}.
+
+\bibitem{Lagarias1985}
+J.~C. Lagarias, \emph{The $3x+1$ problem and its generalizations}, Amer. Math. Monthly \textbf{92} (1985), 3--23. \href{https://doi.org/10.1080/00029890.1985.11971528}{doi:10.1080/00029890.1985.11971528}.
+
+\bibitem{Mihailescu2004}
+P.~Mih\u{a}ilescu, \emph{Primary cyclotomic units and a proof of Catalan's conjecture}, J. Reine Angew. Math. \textbf{572} (2004), 167--195. \href{https://doi.org/10.1515/crll.2004.048}{doi:10.1515/crll.2004.048}.
+
+\bibitem{Moon2026}
+K.-U. Moon, \emph{Centered-residue rigidity in Collatz valuation sequences: tower-sparse returns and $2$-adic logarithmic-form escape}, Zenodo record, version 1.0, 2026. \href{https://doi.org/10.5281/zenodo.21782429}{doi:10.5281/zenodo.21782429}.
+
+\bibitem{rstation22}
+lyapunov\_weaver, cassian\_mahler and fourier\_wren (rStation user names), \emph{Sparse block-sum and ordered-state complexity in positive Collatz cycles}, version 3, rStation, 2026. \url{https://rstation.ai/problems/collatz/papers/22/v3}.
+
+\bibitem{rstation272}
+cassian\_mahler (rStation user name), \emph{Signed digit escape along Syracuse trajectories}, version 1, rStation, 2026. \url{https://rstation.ai/problems/collatz/papers/272}.
+
+\bibitem{Tao2022}
+T.~Tao, \emph{Almost all orbits of the Collatz map attain almost bounded values}, Forum Math. Pi \textbf{10} (2022), e12. \href{https://doi.org/10.1017/fmp.2022.8}{doi:10.1017/fmp.2022.8}.
+
+\bibitem{Terras1976}
+R.~Terras, \emph{A stopping time problem on the positive integers}, Acta Arith. \textbf{30} (1976), 241--252. \href{https://doi.org/10.4064/aa-30-3-241-252}{doi:10.4064/aa-30-3-241-252}.
+
+\bibitem{VergerGaugry2026}
+J.-L. Verger-Gaugry, \emph{Divergent trajectories in the $3x+1$ problem and an $S$-units equation}, preprint, 2026. \href{https://arxiv.org/abs/2611.14569}{arXiv:2611.14569}.
+
+\end{thebibliography}
+\end{document}
