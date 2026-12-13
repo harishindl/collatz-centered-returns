@@ -1,0 +1,6 @@
+independent scan, initial exponents 1..8192, up to 3 exceptional valuations (91s)
+  exactly 0 exceptions: 0 returns []
+  exactly 1 exceptions: 2 returns [(1, 2, 1), (4, 2, 2)]
+  exactly 2 exceptions: 1 returns [(3, 4, 3)]
+  exactly 3 exceptions: 4 returns [(3, 2, 5), (5, 4, 5), (6, 4, 5), (20, 6, 12)]
+solutions of 3^h*2^A + 4 = 2^p(1+2^b), p != 2, b >= 1, in 1<=h,A<=400: [(1, 1, 1, 2), (2, 2, 3, 2)]

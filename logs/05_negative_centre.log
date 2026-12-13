@@ -1,0 +1,4 @@
+negative centre -1, a<=3000: exactly 0 exceptions: [] (0)
+negative centre -1, a<=3000: exactly 1 exceptions: [(2, 2, 2)] (1)
+negative centre -1, a<=3000: exactly 2 exceptions: [(2, 2, 4), (3, 2, 4), (4, 4, 7), (5, 4, 7)] (4)
+solutions (h,A,p,b) of 3^h 2^A + 2 = 2^p(1+2^b), p!=1, h,A<=300: [(2, 1, 2, 2)]
